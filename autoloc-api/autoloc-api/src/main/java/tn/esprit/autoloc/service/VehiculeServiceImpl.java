@@ -1,7 +1,7 @@
 package tn.esprit.autoloc.service;
 
-import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.Utils;
 import tn.esprit.autoloc.calcul.OffreStrategy;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
@@ -11,28 +11,25 @@ import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
-import java.util.EnumMap;
+import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 
 @Service
 public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> implements IVehiculeService {
 
-    // Correspondance entre l'offre et le nom du bean de la stratégie (@Component)
-    private static final Map<VehiculeOffre, String> NOMS_STRATEGIES = new EnumMap<>(Map.of(
-            VehiculeOffre.STANDARD, "standard",
-            VehiculeOffre.WEEKEND, "weekend",
-            VehiculeOffre.LONGUE_DUREE, "longueDuree"));
-
     private final Map<String, OffreStrategy> strategies;
     private final IAgenceRepository agenceRepository;
     private final IEquipementRepository equipementRepository;
 
-    public VehiculeServiceImpl(IVehiculeRepository repository, IAgenceRepository agenceRepository, IEquipementRepository equipementRepository,
+    public VehiculeServiceImpl(IVehiculeRepository repository,
+                               IAgenceRepository agenceRepository,
+                               IEquipementRepository equipementRepository,
                                Map<String, OffreStrategy> strategies) {
         super(repository);
         this.agenceRepository = agenceRepository;
-        this.strategies = strategies;
         this.equipementRepository = equipementRepository;
+        this.strategies = strategies;
     }
 
     @Override
@@ -70,9 +67,9 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
     @Override
     public double calculTarif(Vehicule vehicule, int nbJours, VehiculeOffre offre) {
         double tarifJournalier = vehicule.getTarifJournalier().doubleValue();
-        OffreStrategy strategy = strategies.get(NOMS_STRATEGIES.get(offre));
+        OffreStrategy strategy = strategies.get(offre.getNomStrategie());
         if (strategy == null) {
-            throw new IllegalArgumentException("Offre non supportée : " + offre);
+            throw new IllegalArgumentException("Offre non supportÃ©e : " + offre);
         }
         return strategy.calculer(tarifJournalier, nbJours);
     }
@@ -102,7 +99,14 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
                 .orElseThrow(() -> new ResourceNotFoundException("vehicule", idVehicule.toString()));
         var equipement = equipementRepository.findById(idEquipement)
                 .orElseThrow(() -> new ResourceNotFoundException("equipement", idEquipement.toString()));
+
         vehicule.getEquipements().add(equipement);
         return repository.save(vehicule);
+    }
+
+    @Override
+    public List<Vehicule> findByTarifMinimum(BigDecimal tarif) {
+        return ((IVehiculeRepository) repository)
+                .findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarif);
     }
 }

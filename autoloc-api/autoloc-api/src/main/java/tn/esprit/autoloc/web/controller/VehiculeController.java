@@ -16,6 +16,7 @@ import tn.esprit.autoloc.web.ErrorResponse;
 import tn.esprit.autoloc.web.dto.VehiculeDTO;
 import tn.esprit.autoloc.web.dto.VehiculeMapper;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -100,5 +101,10 @@ public class VehiculeController {
     @PutMapping("affecter_equipement/{id}/{idEquipement}")
     public VehiculeDTO affecterEquipement(@PathVariable Long id, @PathVariable Long idEquipement) {
         return vehiculeMapper.toDTO(vehiculeService.affecteEquipement(id, idEquipement));
+    }
+
+    @GetMapping("/tarif-minimum")
+    public List<VehiculeDTO> findByTarifMinimum(@RequestParam BigDecimal tarif) {
+        return vehiculeMapper.toDTOList(vehiculeService.findByTarifMinimum(tarif));
     }
 }

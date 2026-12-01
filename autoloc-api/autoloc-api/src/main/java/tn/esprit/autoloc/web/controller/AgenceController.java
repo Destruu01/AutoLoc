@@ -103,4 +103,15 @@ public class AgenceController {
         Agence miseAJour = agenceService.ajouterEmployes(id, agence);
         return agenceMapper.toDTO(miseAJour);
     }
+
+    @PostMapping("/findByNom")
+    public AgenceDTO findByNom(@RequestParam String nom) {
+        return agenceMapper.toDTO(agenceService.findByNom(nom));
+    }
+
+    @GetMapping("/recherche")
+    public List<AgenceDTO> findByAdresse(@RequestParam String adresse) {
+        return agenceMapper.toDTOList(agenceService.findByAdresse(adresse));
+    }
+
 }
