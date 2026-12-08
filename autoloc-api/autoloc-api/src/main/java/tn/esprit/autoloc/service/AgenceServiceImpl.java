@@ -10,7 +10,10 @@ import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.MultipleChoicesException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.io.ReportBehavior;
+import tn.esprit.autoloc.io.ReportType;
 import tn.esprit.autoloc.repository.IAgenceRepository;
+import tn.esprit.autoloc.repository.dto.AgenceVehiculeCount;
 
 import java.util.List;
 
@@ -61,7 +64,7 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
         return !findById(id).getVehicules().isEmpty();
     }
 
-    @Override
+    @ReportBehavior(type = ReportType.HYBRID)
     public String simuler(Agence agence, int nbjours, VehiculeOffre offre) {
         StringBuilder rapport = new StringBuilder();
         rapport.append("Id : ").append(agence.getIdAgence()).append("\n")
@@ -110,6 +113,11 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
     @Override
     public List<Agence> findByAdresse(String adresse) {
         return getRepository().findByAdresseContainingIgnoreCase(adresse);
+    }
+
+    @Override
+    public List<AgenceVehiculeCount> countVehiculesParAgence() {
+        return ((IAgenceRepository) repository).countVehiculesParAgence();
     }
 
 }

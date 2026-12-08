@@ -106,7 +106,35 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
 
     @Override
     public List<Vehicule> findByTarifMinimum(BigDecimal tarif) {
-        return ((IVehiculeRepository) repository)
-                .findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarif);
+        return vehiculeRepository().findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarif);
+    }
+
+    // Q10
+    @Override
+    public Vehicule findByImmatriculation(String immatriculation) {
+        return vehiculeRepository().findByImmatriculationJpql(immatriculation)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicule", "immatriculation", immatriculation));
+    }
+
+    // Q11
+    @Override
+    public List<Vehicule> findByAgenceEffectifMinimum(int effectif) {
+        return vehiculeRepository().findByAgenceEffectifMinimum(effectif);
+    }
+
+    // Q12
+    @Override
+    public List<String> findAllMarques() {
+        return vehiculeRepository().findAllMarques();
+    }
+
+    // Q13
+    @Override
+    public List<Vehicule> findByTarifSuperieurMoyenne() {
+        return vehiculeRepository().findByTarifSuperieurMoyenne();
+    }
+
+    private IVehiculeRepository vehiculeRepository() {
+        return (IVehiculeRepository) repository;
     }
 }

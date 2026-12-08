@@ -11,7 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Contrat;
-import tn.esprit.autoloc.service.IGenericService;
+import tn.esprit.autoloc.service.IContratService;
 import tn.esprit.autoloc.web.ErrorResponse;
 import tn.esprit.autoloc.web.dto.ContratDTO;
 import tn.esprit.autoloc.web.dto.ContratMapper;
@@ -23,7 +23,7 @@ import java.util.List;
 @RequiredArgsConstructor
 @Tag(name = "Contrats", description = "Gestion des contrats")
 public class ContratController {
-    private final IGenericService<Contrat, Long> contratService;
+    private final IContratService contratService;
     private final ContratMapper contratMapper;
 
     @Operation(summary = "Lister les contrats",
@@ -85,5 +85,13 @@ public class ContratController {
             @Parameter(description = "Identifiant du contrat", example = "1")
             @PathVariable Long id) {
         contratService.deleteById(id);
+    }
+
+    // Q17
+    @Operation(summary = "Contrats signés dans l'année en cours")
+    @ApiResponse(responseCode = "200", description = "Liste retournée avec succès")
+    @GetMapping("/annee-courante")
+    public List<ContratDTO> findSignedThisYear() {
+        return contratMapper.toDTOList(contratService.findSignedThisYear());
     }
 }

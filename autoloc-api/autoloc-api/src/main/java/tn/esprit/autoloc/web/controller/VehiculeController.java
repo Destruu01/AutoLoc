@@ -107,4 +107,40 @@ public class VehiculeController {
     public List<VehiculeDTO> findByTarifMinimum(@RequestParam BigDecimal tarif) {
         return vehiculeMapper.toDTOList(vehiculeService.findByTarifMinimum(tarif));
     }
+
+
+    @Operation(summary = "Consulter un véhicule par immatriculation")
+    @ApiResponse(responseCode = "200", description = "Véhicule trouvé")
+    @ApiResponse(responseCode = "404", description = "Immatriculation inexistante",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    @GetMapping("/immatriculation/{immat}")
+    public VehiculeDTO findByImmatriculation(
+            @Parameter(description = "Immatriculation du véhicule", example = "123 TUN 4567")
+            @PathVariable String immat) {
+        return vehiculeMapper.toDTO(vehiculeService.findByImmatriculation(immat));
+    }
+
+
+    @Operation(summary = "Véhicules des agences dont l'effectif est supérieur ou égal à une valeur")
+    @GetMapping("/agence-effectif")
+    public List<VehiculeDTO> findByAgenceEffectifMinimum(@RequestParam int effectif) {
+        return vehiculeMapper.toDTOList(vehiculeService.findByAgenceEffectifMinimum(effectif));
+    }
+
+
+    @Operation(summary = "Lister les marques")
+    @GetMapping("/marques")
+    public List<String> findAllMarques() {
+        return vehiculeService.findAllMarques();
+    }
+
+
+    @Operation(summary = "Véhicules dont le tarif journalier dépasse la moyenne",
+            description = "Résultat trié du plus grand au plus petit tarif")
+    @GetMapping("/tarif-superieur-moyenne")
+    public List<VehiculeDTO> findByTarifSuperieurMoyenne() {
+        return vehiculeMapper.toDTOList(vehiculeService.findByTarifSuperieurMoyenne());
+    }
+
+
 }
