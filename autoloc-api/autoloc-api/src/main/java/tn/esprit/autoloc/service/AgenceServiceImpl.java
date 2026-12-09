@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.service;
 
 import org.springframework.context.annotation.Primary;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.Utils;
@@ -10,6 +11,8 @@ import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.MultipleChoicesException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.io.AgenceReporterFactory;
+import tn.esprit.autoloc.io.IAgenceReporter;
 import tn.esprit.autoloc.io.ReportBehavior;
 import tn.esprit.autoloc.io.ReportType;
 import tn.esprit.autoloc.repository.IAgenceRepository;
@@ -118,6 +121,24 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
     @Override
     public List<AgenceVehiculeCount> countVehiculesParAgence() {
         return ((IAgenceRepository) repository).countVehiculesParAgence();
+    }
+
+    @Override
+    @ReportBehavior(type = ReportType.LOGGER)
+    @Scheduled(fixedRate = 15000)
+    public void checkEffectif() {
+        IAgenceReporter reporter = AgenceReporterFactory.createReport(this);
+
+        reporter.putHeader("La vérification de l'effectif est en cours...");
+
+        for (AgenceVehiculeCount a : countVehiculesParAgence()) {
+            long effectif = a.effectif() == null ? 0 : a.effectif();
+            if (effectif != a.nbEmployes()) {
+                reporter.putEffectif("Incohérence pour l'agence " + a.nom()
+                        + " (id=" + a.idAgence() + ") : effectif déclaré = " + effectif
+                        + ", employés réels = " + a.nbEmployes());
+            }
+        }
     }
 
 }

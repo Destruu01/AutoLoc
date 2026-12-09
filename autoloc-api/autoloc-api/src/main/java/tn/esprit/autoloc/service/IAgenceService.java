@@ -13,4 +13,5 @@ public interface IAgenceService extends IGenericService<Agence, Long>  {
     Agence findByNom(String nom);
     List<Agence> findByAdresse(String adresse);
     List<AgenceVehiculeCount> countVehiculesParAgence();
+    void checkEffectif();
 }

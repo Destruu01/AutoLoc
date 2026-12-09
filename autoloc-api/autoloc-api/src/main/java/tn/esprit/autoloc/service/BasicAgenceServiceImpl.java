@@ -92,4 +92,9 @@ public class BasicAgenceServiceImpl implements IAgenceService {
     public List<AgenceVehiculeCount> countVehiculesParAgence() {
         return List.of();
     }
+
+    @Override
+    public void checkEffectif() {
+        // Rien à faire : ce comportement n'est pas nécessaire pour cette implémentation
+    }
 }
